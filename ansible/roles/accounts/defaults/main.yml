@@ -1,0 +1,4 @@
+---
+lab_group: iac-lab
+private_dir_mode: '0700'
+private_file_mode: '0600'

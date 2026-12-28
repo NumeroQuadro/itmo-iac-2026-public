@@ -1,0 +1,152 @@
+---
+- name: Подготовить конфигурацию Docker, cri-dockerd и ключи apt
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: [/etc/docker, /etc/apt/keyrings, /etc/systemd/system/cri-docker.service.d]
+
+- name: Установить плагин сборки Docker
+  ansible.builtin.apt:
+    name: docker-buildx
+    state: present
+
+- name: Использовать systemd для cgroup Docker
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    mode: '0644'
+    content: |
+      {
+        "exec-opts": ["native.cgroupdriver=systemd"],
+        "log-driver": "json-file",
+        "log-opts": {"max-size": "10m", "max-file": "3"}
+      }
+  register: docker_settings
+
+- name: Запустить Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: "{{ 'restarted' if docker_settings.changed else 'started' }}"
+    enabled: true
+
+- name: Определить архитектуру пакета Ubuntu
+  ansible.builtin.command: dpkg --print-architecture
+  register: arch
+  changed_when: false
+
+- name: Скачать пакет Mirantis и проверить SHA-256
+  ansible.builtin.get_url:
+    url: "https://github.com/Mirantis/cri-dockerd/releases/download/v{{ cri_release }}/cri-dockerd_{{ cri_release }}.3-0.ubuntu-noble_{{ arch.stdout }}.deb"
+    checksum: "sha256:{{ cri_hash[arch.stdout] }}"
+    dest: "/var/cache/apt/cri-dockerd-{{ cri_release }}.deb"
+    mode: '0644'
+    timeout: 90
+  register: cri_download
+  retries: 3
+  delay: 5
+  until: cri_download is succeeded
+
+- name: Установить адаптер CRI для Docker
+  ansible.builtin.apt:
+    deb: "/var/cache/apt/cri-dockerd-{{ cri_release }}.deb"
+    state: present
+
+- name: Получить ключ репозитория Kubernetes
+  ansible.builtin.get_url:
+    url: "https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/Release.key"
+    checksum: "sha256:{{ k8s_apt_release_sha256 }}"
+    dest: /etc/apt/keyrings/kubernetes.asc
+    mode: '0644'
+    timeout: 45
+  register: repo_key
+  retries: 3
+  delay: 5
+  until: repo_key is succeeded
+
+- name: Подключить репозиторий нужной ветки Kubernetes
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    mode: '0644'
+    content: |
+      deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/ /
+  register: repo
+
+- name: Установить согласованные версии kubeadm, kubelet и kubectl
+  ansible.builtin.apt:
+    name:
+      - "kubelet={{ k8s_deb }}"
+      - "kubeadm={{ k8s_deb }}"
+      - "kubectl={{ k8s_deb }}"
+      - cri-tools
+      - kubernetes-cni
+    state: present
+    update_cache: true
+    cache_valid_time: "{{ 0 if repo.changed else 3600 }}"
+    lock_timeout: 300
+  register: k8s_install
+  retries: 3
+  delay: 10
+  until: k8s_install is succeeded
+
+- name: Зафиксировать установленные версии
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: [kubelet, kubeadm, kubectl]
+
+- name: Определить образ pause для этой версии kubeadm
+  ansible.builtin.command: "kubeadm config images list --kubernetes-version={{ k8s_version }}"
+  register: k8s_images
+  changed_when: false
+
+- name: Задать тот же образ pause для cri-dockerd
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/cri-docker.service.d/10-kubernetes.conf
+    mode: '0644'
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=/usr/bin/cri-dockerd --container-runtime-endpoint fd:// --network-plugin=cni --pod-infra-container-image={{ k8s_images.stdout_lines | select('search', '/pause:') | first }}
+  register: cri_service
+
+- name: Запустить сокет адаптера Docker
+  ansible.builtin.systemd_service:
+    name: cri-docker.socket
+    enabled: true
+    daemon_reload: true
+    state: started
+
+- name: Включить адаптер Docker CRI
+  ansible.builtin.systemd_service:
+    name: cri-docker.service
+    enabled: true
+    state: "{{ 'restarted' if cri_service.changed or docker_settings.changed else 'started' }}"
+
+- name: Направить crictl на тот же сокет
+  ansible.builtin.copy:
+    dest: /etc/crictl.yaml
+    mode: '0644'
+    content: |
+      runtime-endpoint: {{ cri_socket }}
+      image-endpoint: {{ cri_socket }}
+      timeout: 30
+
+- name: Проверить ответ Docker через CRI
+  ansible.builtin.command: crictl version
+  register: cri_check
+  changed_when: false
+  failed_when: cri_check.rc != 0 or 'docker' not in cri_check.stdout
+
+- name: Задать внутренний адрес узла для kubelet
+  ansible.builtin.copy:
+    dest: /etc/default/kubelet
+    mode: '0644'
+    content: |
+      KUBELET_EXTRA_ARGS=--node-ip={{ node_ip }}
+  register: kubelet_settings
+
+- name: Включить kubelet, который получит конфигурацию от kubeadm
+  ansible.builtin.systemd_service:
+    name: kubelet
+    enabled: true
+    state: "{{ 'restarted' if kubelet_settings.changed else 'started' }}"

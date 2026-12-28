@@ -1,0 +1,9 @@
+{
+  "tag": "docker.io/library/iac-demo:v1-66196f274a7d",
+  "platform": "linux/arm64",
+  "id": "sha256:5a398042bd1c495551017971d552e55031d1728c68af4e92e345c490c5759adc",
+  "config": "sha256:182b7006b04768b312eb8165f14a7ead8bfa9b50c61816f441128c7c7d4c83fc",
+  "archive": "iac-demo-v1-66196f274a7d.tar",
+  "size": 44959232,
+  "sha256": "0ea15d0371fb72211a8729ac619f059fa68ec7746c434f372ec46f7034fd0517"
+}

@@ -1,0 +1,90 @@
+---
+- name: Дождаться регистрации нод
+  ansible.builtin.command: "{{ kube }} get nodes cp worker -o name"
+  register: node_list
+  retries: 30
+  delay: 3
+  until: node_list.rc == 0
+  changed_when: false
+
+- name: Получить метки рабочего узла
+  ansible.builtin.command: "{{ kube }} get node worker -o json"
+  register: worker_node
+  changed_when: false
+
+- name: Подписать роль worker в выводе kubectl get nodes
+  ansible.builtin.command: "{{ kube }} label node worker node-role.kubernetes.io/worker=worker"
+  when: "'node-role.kubernetes.io/worker' not in (worker_node.stdout | from_json).metadata.labels"
+  changed_when: true
+
+- name: Проверить Flannel на каждом узле и готовность обеих нод
+  ansible.builtin.command: "{{ kube }} {{ item }}"
+  loop:
+    - -n kube-flannel rollout status daemonset/kube-flannel-ds --timeout=300s
+    - wait --for=condition=Ready nodes cp worker --timeout=300s
+    - -n kube-system rollout status deployment/coredns --timeout=300s
+  changed_when: false
+
+- name: Создать namespace приложения
+  ansible.builtin.copy:
+    src: "{{ project_dir }}/k8s/namespace.yml"
+    dest: /root/namespace.yml
+    mode: '0600'
+
+- name: Сформировать привязки прав по списку пользователей
+  ansible.builtin.template:
+    src: "{{ project_dir }}/k8s/rbac.yml.j2"
+    dest: /root/rbac.yml
+    mode: '0600'
+
+- name: Применить namespace и RBAC
+  ansible.builtin.command: "{{ kube }} apply -f /root/{{ item }}"
+  loop: [namespace.yml, rbac.yml]
+  register: access_apply
+  changed_when: "'created' in access_apply.stdout or 'configured' in access_apply.stdout"
+
+- name: Создать директорию для клиентских сертификатов
+  ansible.builtin.file:
+    path: /root/iac-users
+    state: directory
+    mode: '0700'
+
+- name: Задать адрес API и путь к CA
+  ansible.builtin.copy:
+    dest: /root/iac-users/cluster.yml
+    mode: '0600'
+    content: |
+      apiVersion: kubeadm.k8s.io/v1beta4
+      kind: ClusterConfiguration
+      kubernetesVersion: {{ k8s_version }}
+      controlPlaneEndpoint: "{{ control_ip }}:6443"
+      certificatesDir: /etc/kubernetes/pki
+
+- name: Выпустить отдельный kubeconfig для каждого пользователя
+  ansible.builtin.shell: |
+    set -eu
+    umask 077
+    profile="/root/iac-users/{{ item.name }}.conf"
+    # Обновляем профиль при повторном deploy, если осталось меньше недели.
+    if [ -s "$profile" ] && kubectl --kubeconfig="$profile" config view --raw --minify \
+      -o jsonpath='{.users[0].user.client-certificate-data}' | base64 -d | \
+      openssl x509 -noout -checkend 604800 >/dev/null; then
+      echo valid
+      exit 0
+    fi
+    tmp="$(mktemp /root/iac-users/config.XXXXXX)"
+    trap 'rm -f "$tmp"' EXIT
+    kubeadm kubeconfig user --client-name={{ item.name | quote }} --validity-period=720h --config=/root/iac-users/cluster.yml > "$tmp"
+    kubectl --kubeconfig="$tmp" config set-context --current --namespace={{ app_namespace }}
+    mv "$tmp" "$profile"
+  register: profile_result
+  changed_when: profile_result.stdout != 'valid'
+  loop: "{{ users }}"
+  no_log: true
+
+- name: Считать выданные профили в память на время передачи
+  ansible.builtin.slurp:
+    src: "/root/iac-users/{{ item.name }}.conf"
+  register: configs
+  loop: "{{ users }}"
+  no_log: true

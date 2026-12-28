@@ -1,0 +1,120 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+worker | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+cp | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Подготовить обе машины] **************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [cp]
+ok: [worker]
+
+PLAY [Запустить control plane и сетевой плагин] ********************************
+
+PLAY [Добавить рабочий узел] ***************************************************
+
+PLAY [Проверить сеть и выдать профили Kubernetes] ******************************
+
+PLAY [Настроить kubectl на обеих машинах] **************************************
+
+PLAY [Собрать и передать образ на worker] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [cp]
+ok: [worker]
+
+TASK [image : Создать рабочую директорию образа] *******************************
+ok: [worker]
+ok: [cp]
+
+TASK [image : Проверить наличие образа нужной сборки] **************************
+ok: [cp]
+ok: [worker]
+
+TASK [image : Передать исходники приложения] ***********************************
+ok: [cp] => (item=.dockerignore)
+ok: [cp] => (item=Dockerfile)
+ok: [cp] => (item=index.html)
+ok: [cp] => (item=server.py)
+
+TASK [image : Экспортировать образ в tar и проверить структуру] ****************
+ok: [cp]
+
+TASK [image : Вычислить SHA-256 на источнике] **********************************
+ok: [cp]
+
+TASK [image : Забрать архив по SSH для переноса на worker] *********************
+ok: [cp]
+
+TASK [image : Получить ID собранного образа] ***********************************
+ok: [cp]
+
+TASK [image : Доставить архив по SSH] ******************************************
+ok: [worker]
+
+TASK [image : Рассчитать SHA-256 на получателе] ********************************
+ok: [worker]
+
+TASK [image : Сверить SHA-256 перед импортом] **********************************
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [image : Убедиться, что Docker на обоих узлах видит один и тот же образ] ***
+ok: [cp]
+ok: [worker]
+
+PLAY [Развернуть приложение] ***************************************************
+
+TASK [application : Подготовить Deployment и Service] **************************
+ok: [cp] => (item=deployment)
+ok: [cp] => (item=service)
+
+TASK [application : Проверить манифесты на реальном API Kubernetes] ************
+ok: [cp]
+
+TASK [application : Развернуть приложение] *************************************
+ok: [cp]
+
+TASK [application : Дождаться всех реплик] *************************************
+ok: [cp]
+
+TASK [application : Запросить фактические параметры Deployment] ****************
+ok: [cp]
+
+TASK [application : Сверить версию образа и число готовых реплик] **************
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY [Проверить NodePort на обеих машинах] *************************************
+
+TASK [Получить ответ приложения через Service] *********************************
+ok: [cp]
+ok: [worker]
+
+TASK [Сверить ответ с параметрами версии] **************************************
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+cp                         : ok=18   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+worker                     : ok=10   changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0

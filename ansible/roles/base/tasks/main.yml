@@ -1,0 +1,95 @@
+---
+- name: Проверить параметры до изменения ВМ
+  ansible.builtin.include_tasks: init.yml
+
+- name: Дождаться окончания cloud-init
+  ansible.builtin.command: cloud-init status --wait --format json
+  register: cloud_init
+  # Lima 2.3.1 передаёт cloud-init два устаревших поля (код 2).
+  failed_when: >-
+    cloud_init.rc != 0 and not (
+      target == 'local' and cloud_init.rc == 2 and
+      (cloud_init.stdout | from_json).status == 'done' and
+      (cloud_init.stdout | from_json).errors == [] and
+      (cloud_init.stdout | from_json).recoverable_errors.keys() | list == ['DEPRECATED']
+    )
+  changed_when: false
+
+- name: Обновить индекс и пакеты Ubuntu
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: dist
+    lock_timeout: 300
+    update_cache_retries: 4
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+    NEEDRESTART_MODE: a
+
+- name: Установить Docker и утилиты для kubeadm
+  ansible.builtin.apt:
+    name: [docker.io, ca-certificates, curl, gpg, conntrack, socat, acl, iptables, xz-utils, python3-debian]
+    state: present
+    lock_timeout: 300
+
+- name: Проверить необходимость перезагрузки
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Перезагрузить облачную ВМ после обновления ядра
+  # Узлы могут использовать другой узел как SSH-переход, поэтому перезагрузка последовательная.
+  throttle: 1
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  when: reboot_required.stat.exists and target == 'cloud'
+
+- name: Остановиться перед обновлением ядра локальной ВМ
+  ansible.builtin.assert:
+    that: not reboot_required.stat.exists or target != 'local'
+    fail_msg: "После обновления нужен рестарт. Выполните make local-stop, make local-up и повторите deploy с тем же V."
+
+- name: Закрепить адреса обеих нод
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ITMO nodes"
+    block: |
+      {{ control_ip }} cp {{ hostvars['cp'].ansible_facts.hostname }}
+      {{ hostvars['worker'].node_ip }} worker {{ hostvars['worker'].ansible_facts.hostname }}
+
+- name: Отключить активный swap
+  ansible.builtin.command: swapoff -a
+  when: ansible_facts.swaptotal_mb > 0
+  changed_when: true
+
+- name: Отключить swap после загрузки
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^(?!#)(.*\s+swap\s+.*)$'
+    replace: '# \1'
+
+- name: Загружать модули при старте
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    mode: '0644'
+    content: |
+      overlay
+      br_netfilter
+
+- name: Загрузить модули
+  ansible.builtin.command: "modprobe {{ item }}"
+  loop: [overlay, br_netfilter]
+  changed_when: false
+
+- name: Включить маршрутизацию между подами
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-kubernetes.conf
+    mode: '0644'
+    content: |
+      net.bridge.bridge-nf-call-iptables = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward = 1
+
+- name: Применить параметры сети
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-kubernetes.conf
+  changed_when: false

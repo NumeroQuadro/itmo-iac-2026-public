@@ -1,0 +1,31 @@
+---
+- name: Подготовить Deployment и Service
+  ansible.builtin.template:
+    src: "{{ project_dir }}/k8s/{{ item }}.yml.j2"
+    dest: "/root/{{ item }}.yml"
+    mode: '0600'
+  loop: [deployment, service]
+
+- name: Проверить манифесты на реальном API Kubernetes
+  ansible.builtin.command: "{{ kube }} apply --dry-run=server -f /root/deployment.yml -f /root/service.yml"
+  changed_when: false
+
+- name: Развернуть приложение
+  ansible.builtin.command: "{{ kube }} apply -f /root/deployment.yml -f /root/service.yml"
+  register: result
+  changed_when: "'created' in result.stdout or 'configured' in result.stdout"
+
+- name: Дождаться всех реплик
+  ansible.builtin.command: "{{ kube }} -n {{ app_namespace }} rollout status deployment/{{ app_name }} --timeout=240s"
+  changed_when: false
+
+- name: Запросить фактические параметры Deployment
+  ansible.builtin.command: "{{ kube }} -n {{ app_namespace }} get deployment {{ app_name }} -o json"
+  register: deployment
+  changed_when: false
+
+- name: Сверить версию образа и число готовых реплик
+  ansible.builtin.assert:
+    that:
+      - (deployment.stdout | from_json).spec.template.spec.containers[0].image == image
+      - (deployment.stdout | from_json).status.readyReplicas == replicas

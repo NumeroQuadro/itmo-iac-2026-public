@@ -1,0 +1,45 @@
+---
+# На Ubuntu штатная группа admin даёт sudo. Создаём отдельную основную группу.
+- name: Создать основную группу пользователей
+  ansible.builtin.group:
+    name: "{{ lab_group }}"
+    state: present
+
+- name: Создать пользователей версии и выдать доступ к Docker
+  ansible.builtin.user:
+    name: "{{ account.name }}"
+    shell: /bin/bash
+    group: "{{ lab_group }}"
+    groups: docker
+    append: false
+    password_lock: true
+    create_home: true
+    state: present
+  loop: "{{ users }}"
+  loop_control:
+    loop_var: account
+    label: "{{ account.name }}"
+
+- name: Защитить каталоги SSH и kubectl
+  ansible.builtin.file:
+    path: "/home/{{ item.0.name }}/{{ item.1 }}"
+    state: directory
+    owner: "{{ item.0.name }}"
+    group: "{{ lab_group }}"
+    mode: "{{ private_dir_mode }}"
+  with_nested:
+    - "{{ users }}"
+    - ['.ssh', '.kube']
+  loop_control:
+    label: "{{ item.0.name }}/{{ item.1 }}"
+
+- name: Разложить открытые ключи по домашним каталогам
+  ansible.builtin.copy:
+    dest: "/home/{{ item.name }}/.ssh/authorized_keys"
+    content: "{{ user_keys[item.name] }}\n"
+    owner: "{{ item.name }}"
+    group: "{{ lab_group }}"
+    mode: "{{ private_file_mode }}"
+  loop: "{{ users }}"
+  loop_control:
+    label: "{{ item.name }}"

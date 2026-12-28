@@ -1,0 +1,49 @@
+---
+- name: Проверить состояние control plane
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: control_config
+
+- name: Загрузить образы Kubernetes в Docker через CRI
+  ansible.builtin.command: >-
+    kubeadm config images pull --kubernetes-version={{ k8s_version }}
+    --cri-socket={{ cri_socket }}
+  register: pulls
+  retries: 3
+  delay: 10
+  until: pulls.rc == 0
+  changed_when: true
+  when: not control_config.stat.exists
+
+- name: Инициализировать control plane с приватным API
+  ansible.builtin.command:
+    argv:
+      - kubeadm
+      - init
+      - --node-name=cp
+      - "--apiserver-advertise-address={{ node_ip }}"
+      - "--control-plane-endpoint={{ node_ip }}:6443"
+      - "--pod-network-cidr={{ pod_cidr }}"
+      - "--kubernetes-version={{ k8s_version }}"
+      - "--cri-socket={{ cri_socket }}"
+      - --skip-token-print
+    creates: /etc/kubernetes/admin.conf
+
+- name: Дождаться готовности API
+  ansible.builtin.command: "{{ kube }} get --raw=/readyz"
+  register: api
+  retries: 30
+  delay: 4
+  until: api.rc == 0 and api.stdout == 'ok'
+  changed_when: false
+
+- name: Синхронизировать подсеть Flannel с kubeadm
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', project_dir + '/k8s/kube-flannel.yml') | replace('10.244.0.0/16', pod_cidr) }}\n"
+    dest: /root/kube-flannel.yml
+    mode: '0600'
+
+- name: Установить Flannel на кластер
+  ansible.builtin.command: "{{ kube }} apply -f /root/kube-flannel.yml"
+  register: cni
+  changed_when: "'created' in cni.stdout or 'configured' in cni.stdout"

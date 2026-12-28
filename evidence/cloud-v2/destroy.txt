@@ -1,0 +1,19 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+# yandex_compute_instance.node["cp"] will be destroyed
+  # yandex_compute_instance.node["worker"] will be destroyed
+  # yandex_vpc_network.lab will be destroyed
+  # yandex_vpc_security_group.lab will be destroyed
+  # yandex_vpc_subnet.lab will be destroyed
+Plan: 0 to add, 0 to change, 5 to destroy.
+yandex_compute_instance.node["worker"]: Destroying... [id=[ID-06]]
+yandex_compute_instance.node["cp"]: Destroying... [id=[ID-07]]
+yandex_compute_instance.node["worker"]: Destruction complete after 36s
+yandex_compute_instance.node["cp"]: Destruction complete after 36s
+yandex_vpc_subnet.lab: Destroying... [id=[ID-02]]
+yandex_vpc_security_group.lab: Destroying... [id=[ID-03]]
+yandex_vpc_security_group.lab: Destruction complete after 1s
+yandex_vpc_subnet.lab: Destruction complete after 5s
+yandex_vpc_network.lab: Destroying... [id=[ID-01]]
+yandex_vpc_network.lab: Destruction complete after 1s
+Apply complete! Resources: 0 added, 0 changed, 5 destroyed.

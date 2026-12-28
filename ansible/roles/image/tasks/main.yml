@@ -1,0 +1,90 @@
+---
+- name: Создать рабочую директорию образа
+  ansible.builtin.file:
+    path: /opt/iac
+    state: directory
+    mode: '0755'
+
+- name: Проверить наличие образа нужной сборки
+  ansible.builtin.command: "docker image inspect {{ image }} --format '{{ '{{.Id}}' }}'"
+  register: current_image
+  failed_when: current_image.rc != 0 and 'No such image' not in current_image.stderr
+  changed_when: false
+
+- name: Собрать и сохранить один образ на control plane
+  when: inventory_hostname == 'cp'
+  block:
+    - name: Передать исходники приложения
+      ansible.builtin.copy:
+        src: "{{ project_dir }}/app/{{ item }}"
+        dest: /opt/iac/app/
+        mode: '0644'
+        directory_mode: '0755'
+      loop: [.dockerignore, Dockerfile, index.html, server.py]
+
+    - name: Собрать Docker-образ
+      ansible.builtin.command: "docker build --tag {{ image }} /opt/iac/app"
+      when: current_image.rc != 0
+      register: build
+      retries: 3
+      delay: 8
+      until: build.rc == 0
+      changed_when: true
+
+    - name: Экспортировать образ в tar и проверить структуру
+      ansible.builtin.shell: |
+        set -eu
+        docker save -o /opt/iac/image.tmp "{{ image }}"
+        tar -tf /opt/iac/image.tmp >/dev/null
+        chmod 0644 /opt/iac/image.tmp
+        mv /opt/iac/image.tmp "{{ archive }}"
+      args:
+        creates: "{{ archive }}"
+
+    - name: Вычислить SHA-256 на источнике
+      ansible.builtin.stat:
+        path: "{{ archive }}"
+        checksum_algorithm: sha256
+      register: origin
+
+    - name: Забрать архив по SSH для переноса на worker
+      ansible.builtin.fetch:
+        src: "{{ archive }}"
+        dest: "{{ artifacts }}/{{ archive | basename }}"
+        flat: true
+      become: false
+
+    - name: Получить ID собранного образа
+      ansible.builtin.command: "docker image inspect {{ image }} --format '{{ '{{.Id}}' }}'"
+      changed_when: false
+      register: expected_image
+
+- name: Скопировать и загрузить образ на worker
+  when: inventory_hostname == 'worker'
+  block:
+    - name: Доставить архив по SSH
+      ansible.builtin.copy:
+        src: "{{ artifacts }}/{{ archive | basename }}"
+        dest: "{{ archive }}"
+        mode: '0644'
+
+    - name: Рассчитать SHA-256 на получателе
+      ansible.builtin.stat:
+        path: "{{ archive }}"
+        checksum_algorithm: sha256
+      register: received
+
+    - name: Сверить SHA-256 перед импортом
+      ansible.builtin.assert:
+        that: received.stat.checksum == hostvars.cp.origin.stat.checksum
+
+    - name: Загрузить образ в Docker
+      ansible.builtin.command: "docker load -i {{ archive }}"
+      when: current_image.stdout != hostvars.cp.expected_image.stdout
+      changed_when: true
+
+- name: Убедиться, что Docker на обоих узлах видит один и тот же образ
+  ansible.builtin.command: "docker image inspect {{ image }} --format '{{ '{{.Id}}' }}'"
+  changed_when: false
+  register: actual_image
+  failed_when: actual_image.rc != 0 or actual_image.stdout != hostvars.cp.expected_image.stdout

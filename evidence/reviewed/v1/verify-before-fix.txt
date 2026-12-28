@@ -1,0 +1,28 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+ITMO IaC   local / v1   2026-12-28T09:00:20+00:00
+
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE   VERSION
+cp       Ready    control-plane   12d   v1.35.12
+worker   Ready    worker          12d   v1.35.12
+cp      2 vCPU   1959 MiB (MemTotal)   docker://29.1.3   CRI=docker
+worker  2 vCPU   1959 MiB (MemTotal)   docker://29.1.3   CRI=docker
+
+$ kubectl -n demo get deployment,svc,pods -o wide
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                       SELECTOR
+deployment.apps/iac-demo   2/2     2            2           12d   web          docker.io/library/iac-demo:v1-66196f274a7d   app=iac-demo
+
+NAME               TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/iac-demo   NodePort   [IP-01]   <none>        80:30081/TCP   12d   app=iac-demo
+
+NAME                            READY   STATUS        RESTARTS      AGE   IP           NODE     NOMINATED NODE   READINESS GATES
+pod/iac-demo-55cc799df7-cqgjc   1/1     Running       0             7s    [IP-03]   worker   <none>           <none>
+pod/iac-demo-55cc799df7-x5v7k   1/1     Running       0             8s    [IP-04]   worker   <none>           <none>
+pod/iac-demo-58776945c-nt8ll    1/1     Terminating   4 (11d ago)   12d   [IP-11]   worker   <none>           <none>
+pod/iac-demo-58776945c-x7865    1/1     Terminating   4 (11d ago)   12d   [IP-12]   worker   <none>           <none>
+
+SSH, без sudo: id -un, docker ps, kubectl auth whoami, kubectl get nodes, kubectl get pods
+Узел     Linux       Docker   Kubernetes   Ноды   Поды   Чтение secrets в kube-system
+FAIL: pod listing
+make: *** [verify] Error 1

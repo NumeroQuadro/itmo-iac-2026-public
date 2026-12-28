@@ -1,0 +1,489 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+[project]/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+worker | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+cp | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+[project]/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+
+PLAY [Подготовить обе машины] **************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [worker]
+ok: [cp]
+
+TASK [base : Проверить параметры до изменения ВМ] ******************************
+included: [project]/ansible/roles/base/tasks/init.yml for cp, worker
+
+TASK [base : Проверить состав кластера и операционную систему] *****************
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [base : Проверить имена и открытые ключи] *********************************
+ok: [worker] => (item=admin) => {
+    "account": {
+        "access": "admin",
+        "name": "admin"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [worker] => (item=developer) => {
+    "account": {
+        "access": "read",
+        "name": "developer"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [cp] => (item=admin) => {
+    "account": {
+        "access": "admin",
+        "name": "admin"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [worker] => (item=auditor) => {
+    "account": {
+        "access": "read",
+        "name": "auditor"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [cp] => (item=developer) => {
+    "account": {
+        "access": "read",
+        "name": "developer"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [cp] => (item=auditor) => {
+    "account": {
+        "access": "read",
+        "name": "auditor"
+    },
+    "ansible_loop_var": "account",
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [base : Дождаться окончания cloud-init] ***********************************
+ok: [worker]
+ok: [cp]
+
+TASK [base : Обновить индекс и пакеты Ubuntu] **********************************
+ok: [cp]
+changed: [worker]
+
+TASK [base : Установить Docker и утилиты для kubeadm] **************************
+changed: [worker]
+changed: [cp]
+
+TASK [base : Проверить необходимость перезагрузки] *****************************
+ok: [cp]
+ok: [worker]
+
+TASK [base : Перезагрузить облачную ВМ после обновления ядра] ******************
+changed: [worker]
+
+TASK [base : Остановиться перед обновлением ядра локальной ВМ] *****************
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [base : Закрепить адреса обеих нод] ***************************************
+changed: [cp]
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [worker]
+
+TASK [base : Отключить swap после загрузки] ************************************
+ok: [worker]
+ok: [cp]
+
+TASK [base : Загружать модули при старте] **************************************
+changed: [worker]
+changed: [cp]
+
+TASK [base : Загрузить модули] *************************************************
+ok: [worker] => (item=overlay)
+ok: [cp] => (item=overlay)
+ok: [cp] => (item=br_netfilter)
+ok: [worker] => (item=br_netfilter)
+
+TASK [base : Включить маршрутизацию между подами] ******************************
+changed: [cp]
+changed: [worker]
+
+TASK [base : Применить параметры сети] *****************************************
+ok: [worker]
+ok: [cp]
+
+TASK [runtime : Подготовить конфигурацию Docker, cri-dockerd и ключи apt] ******
+ok: [worker] => (item=/etc/docker)
+ok: [cp] => (item=/etc/docker)
+ok: [worker] => (item=/etc/apt/keyrings)
+ok: [cp] => (item=/etc/apt/keyrings)
+changed: [worker] => (item=/etc/systemd/system/cri-docker.service.d)
+changed: [cp] => (item=/etc/systemd/system/cri-docker.service.d)
+
+TASK [runtime : Установить плагин сборки Docker] *******************************
+changed: [cp]
+changed: [worker]
+
+TASK [runtime : Использовать systemd для cgroup Docker] ************************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Запустить Docker] **********************************************
+changed: [cp]
+changed: [worker]
+
+TASK [runtime : Определить архитектуру пакета Ubuntu] **************************
+ok: [worker]
+ok: [cp]
+
+TASK [runtime : Скачать пакет Mirantis и проверить SHA-256] ********************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Установить адаптер CRI для Docker] *****************************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Получить ключ репозитория Kubernetes] **************************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Подключить репозиторий нужной ветки Kubernetes] ****************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Установить согласованные версии kubeadm, kubelet и kubectl] ****
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Зафиксировать установленные версии] ****************************
+changed: [worker] => (item=kubelet)
+changed: [cp] => (item=kubelet)
+changed: [worker] => (item=kubeadm)
+changed: [cp] => (item=kubeadm)
+changed: [worker] => (item=kubectl)
+changed: [cp] => (item=kubectl)
+
+TASK [runtime : Определить образ pause для этой версии kubeadm] ****************
+ok: [cp]
+ok: [worker]
+
+TASK [runtime : Задать тот же образ pause для cri-dockerd] *********************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Запустить сокет адаптера Docker] *******************************
+ok: [worker]
+ok: [cp]
+
+TASK [runtime : Включить адаптер Docker CRI] ***********************************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Направить crictl на тот же сокет] ******************************
+changed: [worker]
+changed: [cp]
+
+TASK [runtime : Проверить ответ Docker через CRI] ******************************
+ok: [worker]
+ok: [cp]
+
+TASK [runtime : Задать внутренний адрес узла для kubelet] **********************
+changed: [cp]
+changed: [worker]
+
+TASK [runtime : Включить kubelet, который получит конфигурацию от kubeadm] *****
+changed: [worker]
+changed: [cp]
+
+TASK [accounts : Создать основную группу пользователей] ************************
+changed: [worker]
+changed: [cp]
+
+TASK [accounts : Создать пользователей версии и выдать доступ к Docker] ********
+changed: [cp] => (item=admin)
+changed: [worker] => (item=admin)
+changed: [worker] => (item=developer)
+changed: [cp] => (item=developer)
+changed: [worker] => (item=auditor)
+changed: [cp] => (item=auditor)
+
+TASK [accounts : Защитить каталоги SSH и kubectl] ******************************
+changed: [worker] => (item=admin/.ssh)
+changed: [cp] => (item=admin/.ssh)
+changed: [worker] => (item=admin/.kube)
+changed: [cp] => (item=admin/.kube)
+changed: [worker] => (item=developer/.ssh)
+changed: [cp] => (item=developer/.ssh)
+changed: [worker] => (item=developer/.kube)
+changed: [cp] => (item=developer/.kube)
+changed: [worker] => (item=auditor/.ssh)
+changed: [cp] => (item=auditor/.ssh)
+changed: [worker] => (item=auditor/.kube)
+changed: [cp] => (item=auditor/.kube)
+
+TASK [accounts : Разложить открытые ключи по домашним каталогам] ***************
+changed: [cp] => (item=admin)
+changed: [worker] => (item=admin)
+changed: [worker] => (item=developer)
+changed: [cp] => (item=developer)
+changed: [worker] => (item=auditor)
+changed: [cp] => (item=auditor)
+
+PLAY [Запустить control plane и сетевой плагин] ********************************
+
+TASK [control_plane : Проверить состояние control plane] ***********************
+ok: [cp]
+
+TASK [control_plane : Загрузить образы Kubernetes в Docker через CRI] **********
+changed: [cp]
+
+TASK [control_plane : Инициализировать control plane с приватным API] **********
+changed: [cp]
+
+TASK [control_plane : Дождаться готовности API] ********************************
+ok: [cp]
+
+TASK [control_plane : Синхронизировать подсеть Flannel с kubeadm] **************
+changed: [cp]
+
+TASK [control_plane : Установить Flannel на кластер] ***************************
+changed: [cp]
+
+PLAY [Добавить рабочий узел] ***************************************************
+
+TASK [worker : Проверить, подключён ли worker] *********************************
+ok: [worker]
+
+TASK [worker : Получить временную команду join на control plane] ***************
+changed: [worker -> cp]
+
+TASK [worker : Присоединить worker через Docker CRI] ***************************
+changed: [worker]
+
+PLAY [Проверить сеть и выдать профили Kubernetes] ******************************
+
+TASK [access : Дождаться регистрации нод] **************************************
+ok: [cp]
+
+TASK [access : Получить метки рабочего узла] ***********************************
+ok: [cp]
+
+TASK [access : Подписать роль worker в выводе kubectl get nodes] ***************
+changed: [cp]
+
+TASK [access : Проверить Flannel на каждом узле и готовность обеих нод] ********
+ok: [cp] => (item=-n kube-flannel rollout status daemonset/kube-flannel-ds --timeout=300s)
+ok: [cp] => (item=wait --for=condition=Ready nodes cp worker --timeout=300s)
+ok: [cp] => (item=-n kube-system rollout status deployment/coredns --timeout=300s)
+
+TASK [access : Создать namespace приложения] ***********************************
+changed: [cp]
+
+TASK [access : Сформировать привязки прав по списку пользователей] *************
+changed: [cp]
+
+TASK [access : Применить namespace и RBAC] *************************************
+changed: [cp] => (item=namespace.yml)
+changed: [cp] => (item=rbac.yml)
+
+TASK [access : Создать директорию для клиентских сертификатов] *****************
+changed: [cp]
+
+TASK [access : Задать адрес API и путь к CA] ***********************************
+changed: [cp]
+
+TASK [access : Выпустить отдельный kubeconfig для каждого пользователя] ********
+changed: [cp] => (item=(censored due to no_log))
+changed: [cp] => (item=(censored due to no_log))
+changed: [cp] => (item=(censored due to no_log))
+
+TASK [access : Считать выданные профили в память на время передачи] ************
+ok: [cp] => (item=(censored due to no_log))
+ok: [cp] => (item=(censored due to no_log))
+ok: [cp] => (item=(censored due to no_log))
+
+PLAY [Настроить kubectl на обеих машинах] **************************************
+
+TASK [Скопировать личные профили без передачи admin.conf] **********************
+changed: [worker] => (item=(censored due to no_log))
+changed: [cp] => (item=(censored due to no_log))
+changed: [worker] => (item=(censored due to no_log))
+changed: [cp] => (item=(censored due to no_log))
+changed: [worker] => (item=(censored due to no_log))
+changed: [cp] => (item=(censored due to no_log))
+
+PLAY [Собрать и передать образ на worker] **************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [worker]
+ok: [cp]
+
+TASK [image : Создать рабочую директорию образа] *******************************
+changed: [worker]
+changed: [cp]
+
+TASK [image : Проверить наличие образа нужной сборки] **************************
+ok: [worker]
+ok: [cp]
+
+TASK [image : Передать исходники приложения] ***********************************
+changed: [cp] => (item=.dockerignore)
+changed: [cp] => (item=Dockerfile)
+changed: [cp] => (item=index.html)
+changed: [cp] => (item=server.py)
+
+TASK [image : Собрать Docker-образ] ********************************************
+changed: [cp]
+
+TASK [image : Экспортировать образ в tar и проверить структуру] ****************
+changed: [cp]
+
+TASK [image : Вычислить SHA-256 на источнике] **********************************
+ok: [cp]
+
+TASK [image : Забрать архив по SSH для переноса на worker] *********************
+changed: [cp]
+
+TASK [image : Получить ID собранного образа] ***********************************
+ok: [cp]
+
+TASK [image : Доставить архив по SSH] ******************************************
+changed: [worker]
+
+TASK [image : Рассчитать SHA-256 на получателе] ********************************
+ok: [worker]
+
+TASK [image : Сверить SHA-256 перед импортом] **********************************
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [image : Загрузить образ в Docker] ****************************************
+changed: [worker]
+
+TASK [image : Убедиться, что Docker на обоих узлах видит один и тот же образ] ***
+ok: [worker]
+ok: [cp]
+
+PLAY [Развернуть приложение] ***************************************************
+
+TASK [application : Подготовить Deployment и Service] **************************
+changed: [cp] => (item=deployment)
+changed: [cp] => (item=service)
+
+TASK [application : Проверить манифесты на реальном API Kubernetes] ************
+ok: [cp]
+
+TASK [application : Развернуть приложение] *************************************
+changed: [cp]
+
+TASK [application : Дождаться всех реплик] *************************************
+ok: [cp]
+
+TASK [application : Запросить фактические параметры Deployment] ****************
+ok: [cp]
+
+TASK [application : Сверить версию образа и число готовых реплик] **************
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY [Проверить NodePort на обеих машинах] *************************************
+
+TASK [Получить ответ приложения через Service] *********************************
+ok: [worker]
+ok: [cp]
+
+TASK [Сверить ответ с параметрами версии] **************************************
+ok: [worker] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [cp] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+cp                         : ok=74   changed=42   unreachable=0    failed=0    skipped=6    rescued=0    ignored=0
+worker                     : ok=53   changed=31   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0
+
+ITMO IaC   cloud / v2   2026-12-28T01:37:35+00:00
+
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE   VERSION
+cp       Ready    control-plane   82s   v1.35.12
+worker   Ready    worker          70s   v1.35.12
+cp      2 vCPU   1966 MiB (MemTotal)   docker://29.1.3   CRI=docker
+worker  4 vCPU   3914 MiB (MemTotal)   docker://29.1.3   CRI=docker
+
+$ kubectl -n demo get deployment,svc,pods -o wide
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                       SELECTOR
+deployment.apps/iac-demo   3/3     3            3           14s   web          docker.io/library/iac-demo:v2-74edaad0fecb   app=iac-demo
+
+NAME               TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/iac-demo   NodePort   [IP-01]   <none>        80:30081/TCP   14s   app=iac-demo
+
+NAME                            READY   STATUS    RESTARTS   AGE   IP          NODE     NOMINATED NODE   READINESS GATES
+pod/iac-demo-7b6cb7d6d6-9fj9d   1/1     Running   0          14s   [IP-02]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-ft7hx   1/1     Running   0          14s   [IP-03]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-j7f5j   1/1     Running   0          14s   [IP-04]   worker   <none>           <none>
+
+SSH, без sudo: id -un, docker ps, kubectl auth whoami, kubectl get nodes, kubectl get pods
+Узел     Linux       Docker   Kubernetes   Ноды   Поды   Чтение secrets в kube-system
+cp       admin       OK       admin        2      3      yes
+cp       developer   OK       developer    2      3      no
+cp       auditor     OK       auditor      2      3      no
+worker   admin       OK       admin        2      3      yes
+worker   developer   OK       developer    2      3      no
+worker   auditor     OK       auditor      2      3      no
+
+docker.io/library/iac-demo:v2-74edaad0fecb
+Docker ID   sha256:6d6d2f7090079dfa6bfc869de8fc3f18c631d9d1a99a6be798f0eb319e99738b
+SHA256 tar  a494f46ef674522f349f96dd698518f85aee388ad5665090b544988914897854
+
+NodePort и прямые запросы с control plane к каждой реплике
+GET cp     -> [IP-05]:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
+GET worker -> [IP-06]:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
+GET cp     -> [IP-02]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-9fj9d
+GET cp     -> [IP-03]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
+GET cp     -> [IP-04]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
+
+PASS  cloud / v2   2 Ready   3 replicas   6 user logins
+Проверены файлы на control plane, ID образа на двух ВМ и код в слое Docker.
+Манифесты и контрольная сумма — .run/cloud-v2/export

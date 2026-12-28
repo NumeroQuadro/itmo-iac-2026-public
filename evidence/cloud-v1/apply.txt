@@ -1,0 +1,50 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+Initializing the backend...
+
+Successfully configured the backend "local"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing provider plugins...
+- Reusing version 0.266.0 of yandex-cloud/yandex from the dependency lock file
+- Using previously-installed yandex-cloud/yandex v0.266.0
+
+Terraform has been successfully initialized!
+yandex_vpc_network.lab: Creating...
+yandex_vpc_network.lab: Creation complete after 2s [id=[ID-01]]
+yandex_vpc_subnet.lab: Creating...
+yandex_vpc_security_group.lab: Creating...
+yandex_vpc_subnet.lab: Creation complete after 1s [id=[ID-02]]
+yandex_vpc_security_group.lab: Creation complete after 1s [id=[ID-03]]
+yandex_compute_instance.node["worker"]: Creating...
+yandex_compute_instance.node["cp"]: Creating...
+yandex_compute_instance.node["worker"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["cp"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["cp"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["cp"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["cp"]: Creation complete after 36s [id=[ID-04]]
+yandex_compute_instance.node["worker"]: Creation complete after 40s [id=[ID-05]]
+
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+machines = {
+  "cp" = {
+    "ansible_host" = "[IP-01]"
+    "cores" = 2
+    "memory" = 2
+    "name" = "[VM-01]"
+    "node_ip" = "[IP-02]"
+  }
+  "worker" = {
+    "ansible_host" = "[IP-03]"
+    "cores" = 2
+    "memory" = 2
+    "name" = "[VM-02]"
+    "node_ip" = "[IP-04]"
+  }
+}
+Проверьте SSH-ключи обеих машин перед deploy. См. docs/CLOUD.md.

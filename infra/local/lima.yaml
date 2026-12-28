@@ -1,0 +1,28 @@
+vmType: vz
+arch: aarch64
+images:
+  - location: "https://cloud-images.ubuntu.com/noble/20261215/noble-server-cloudimg-arm64.img"
+    arch: aarch64
+    digest: "sha256:988fa609ca9078ab9374d7574adb0c86ff108340a1afd24e1131018dcf9fb6c5"
+disk: 15GiB
+mounts: []
+networks:
+  - lima: user-v2
+user:
+  name: labops
+  comment: "IaC test operator"
+  uid: 1001
+  home: /home/labops
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+  overVsock: false
+containerd:
+  system: false
+  user: false
+propagateProxyEnv: false
+portForwards:
+  - guestIP: "0.0.0.0"
+    guestIPMustBeZero: false
+    proto: any
+    ignore: true

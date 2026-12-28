@@ -1,0 +1,47 @@
+[
+  {
+    "status": "ok",
+    "version": "v2",
+    "revision": "66196f274a7d",
+    "namespace": "demo",
+    "pod": "iac-demo-67bc8dc474-jvt5k",
+    "node": "worker",
+    "time": "2026-12-28T09:09:52.021+00:00"
+  },
+  {
+    "status": "ok",
+    "version": "v2",
+    "revision": "66196f274a7d",
+    "namespace": "demo",
+    "pod": "iac-demo-67bc8dc474-6stn9",
+    "node": "worker",
+    "time": "2026-12-28T09:10:06.512+00:00"
+  },
+  {
+    "status": "ok",
+    "version": "v2",
+    "revision": "66196f274a7d",
+    "namespace": "demo",
+    "pod": "iac-demo-67bc8dc474-jvt5k",
+    "node": "worker",
+    "time": "2026-12-28T09:10:08.341+00:00"
+  },
+  {
+    "status": "ok",
+    "version": "v2",
+    "revision": "66196f274a7d",
+    "namespace": "demo",
+    "pod": "iac-demo-67bc8dc474-vs86t",
+    "node": "worker",
+    "time": "2026-12-28T09:10:10.325+00:00"
+  },
+  {
+    "status": "ok",
+    "version": "v2",
+    "revision": "66196f274a7d",
+    "namespace": "demo",
+    "pod": "iac-demo-67bc8dc474-jvt5k",
+    "node": "worker",
+    "time": "2026-12-28T09:10:12.095+00:00"
+  }
+]

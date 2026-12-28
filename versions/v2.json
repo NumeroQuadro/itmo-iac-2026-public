@@ -1,0 +1,14 @@
+{
+  "version": "v2",
+  "subnet": "10.202.0.0/24",
+  "nodes": {
+    "cp":     {"cores": 2, "memory": 2, "host": 10},
+    "worker": {"cores": 4, "memory": 4, "host": 11}
+  },
+  "users": [
+    {"name": "admin", "access": "admin"},
+    {"name": "developer", "access": "read"},
+    {"name": "auditor", "access": "read"}
+  ],
+  "replicas": 3
+}

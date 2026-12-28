@@ -1,0 +1,42 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+ITMO IaC   cloud / v1   2026-12-28T01:03:36+00:00
+
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE     VERSION
+cp       Ready    control-plane   5m53s   v1.35.12
+worker   Ready    worker          5m35s   v1.35.12
+cp      2 vCPU   1966 MiB (MemTotal)   docker://29.1.3   CRI=docker
+worker  2 vCPU   1966 MiB (MemTotal)   docker://29.1.3   CRI=docker
+
+$ kubectl -n demo get deployment,svc,pods -o wide
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                       SELECTOR
+deployment.apps/iac-demo   2/2     2            2           53s   web          docker.io/library/iac-demo:v1-74edaad0fecb   app=iac-demo
+
+NAME               TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/iac-demo   NodePort   [IP-05]   <none>        80:30081/TCP   53s   app=iac-demo
+
+NAME                           READY   STATUS    RESTARTS   AGE   IP          NODE     NOMINATED NODE   READINESS GATES
+pod/iac-demo-58776945c-dcxnq   1/1     Running   0          53s   [IP-06]   worker   <none>           <none>
+pod/iac-demo-58776945c-jqbzm   1/1     Running   0          53s   [IP-07]   worker   <none>           <none>
+
+SSH, без sudo: id -un, docker ps, kubectl auth whoami, kubectl get nodes, kubectl get pods
+Узел     Linux       Docker   Kubernetes   Ноды   Поды   Чтение secrets в kube-system
+cp       admin       OK       admin        2      2      yes
+cp       developer   OK       developer    2      2      no
+cp       trainee     OK       trainee      2      2      no
+worker   admin       OK       admin        2      2      yes
+worker   developer   OK       developer    2      2      no
+worker   trainee     OK       trainee      2      2      no
+
+docker.io/library/iac-demo:v1-74edaad0fecb
+Docker ID   sha256:fd78d6275feb2639d1a5b9527d88cfc68ee7c99d78ca5895e33801b1dd9d8d8c
+SHA256 tar  4aceec22297b3f2f8822f8dc64a9d9c682782c193e1b769dd9b555dd311aaf5a
+
+NodePort и прямые запросы с control plane к каждой реплике
+GET cp     -> [IP-02]:30081      HTTP 200  v1  iac-demo-58776945c-dcxnq
+GET worker -> [IP-04]:30081      HTTP 200  v1  iac-demo-58776945c-jqbzm
+GET cp     -> [IP-06]:8080        HTTP 200  v1  iac-demo-58776945c-dcxnq
+GET cp     -> [IP-07]:8080        HTTP 200  v1  iac-demo-58776945c-jqbzm
+
+PASS  cloud / v1   2 Ready   2 replicas   6 user logins

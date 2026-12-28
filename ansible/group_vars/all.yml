@@ -1,0 +1,20 @@
+k8s_minor: v1.35
+k8s_version: v1.35.12
+k8s_deb: 1.35.12-1.1
+# Контрольная сумма файла Release.key из репозитория Kubernetes.
+k8s_apt_release_sha256: 63eefeef53f8cdf335fea58407ddfc47b2405eefb470f22ea157f7f1c0822f53
+cri_socket: unix:///var/run/cri-dockerd.sock
+cri_release: 0.4.11
+cri_hash:
+  amd64: 71959d6f2261f58f294bbd25cb40218a7b5223f9849f778ec8b025c675e2aec3
+  arm64: c690d301ce155f49ad0b72ad00b08f3fd56b3a440a5a616be9e6d6b7f9613123
+pod_cidr: 10.212.0.0/16
+control_ip: "{{ hostvars['cp'].node_ip }}"
+kube: kubectl --kubeconfig=/etc/kubernetes/admin.conf
+project_dir: "{{ playbook_dir }}/.."
+app_name: iac-demo
+app_namespace: demo
+app_port: 8080
+node_port: 30081
+image: "docker.io/library/{{ app_name }}:{{ version }}-{{ revision }}"
+archive: "/opt/iac/{{ app_name }}-{{ version }}-{{ revision }}.tar"

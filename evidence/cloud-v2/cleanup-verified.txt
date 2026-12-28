@@ -1,0 +1,8 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+instances: 0
+disks: 0
+networks: 0
+subnets: 0
+securityGroups: 0
+addresses: 0

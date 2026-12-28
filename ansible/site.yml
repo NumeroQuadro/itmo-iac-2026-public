@@ -1,0 +1,96 @@
+---
+- name: Подготовить обе машины
+  hosts: all
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: base, tags: [base]}
+    - {role: runtime, tags: [runtime]}
+    - {role: accounts, tags: [accounts]}
+
+- name: Запустить control plane и сетевой плагин
+  hosts: control_plane
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: control_plane, tags: [cluster]}
+
+- name: Добавить рабочий узел
+  hosts: workers
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: worker, tags: [cluster]}
+
+- name: Проверить сеть и выдать профили Kubernetes
+  hosts: control_plane
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: access, tags: [access]}
+
+- name: Настроить kubectl на обеих машинах
+  hosts: all
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Скопировать личные профили без передачи admin.conf
+      ansible.builtin.copy:
+        content: "{{ item.content | b64decode }}"
+        dest: "/home/{{ item.item.name }}/.kube/config"
+        owner: "{{ item.item.name }}"
+        group: iac-lab
+        mode: '0600'
+      loop: "{{ hostvars.cp.configs.results }}"
+      no_log: true
+      tags: [access]
+
+- name: Собрать и передать образ на worker
+  hosts: all
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: image, tags: [app]}
+
+- name: Развернуть приложение
+  hosts: control_plane
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  roles:
+    - {role: application, tags: [app]}
+
+- name: Проверить NodePort на обеих машинах
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  tags: [app, verify]
+  tasks:
+    - name: Получить ответ приложения через Service
+      ansible.builtin.uri:
+        url: "http://{{ node_ip }}:{{ node_port }}/api/health"
+        status_code: 200
+        timeout: 5
+        use_proxy: false
+      register: health
+      retries: 12
+      delay: 3
+      # После rollout старое правило kube-proxy может ещё вернуть HTTP 200.
+      until: >-
+        (health.status | default(0) == 200) and
+        (health.json.version | default('') == version) and
+        (health.json.revision | default('') == revision)
+
+    - name: Сверить ответ с параметрами версии
+      ansible.builtin.assert:
+        that:
+          - health.json.version == version
+          - health.json.revision == revision
+          - health.json.status == 'ok'
+          - health.json.namespace == app_namespace
+          - health.json.node == 'worker'
+          - health.json.pod is match('^iac-demo-')

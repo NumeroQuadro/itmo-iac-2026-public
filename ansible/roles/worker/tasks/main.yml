@@ -1,0 +1,20 @@
+---
+- name: Проверить, подключён ли worker
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: worker_config
+
+- name: Добавить новый worker
+  when: not worker_config.stat.exists
+  block:
+    - name: Получить временную команду join на control plane
+      ansible.builtin.command: kubeadm token create --ttl 15m --print-join-command
+      delegate_to: cp
+      register: join_command
+      changed_when: true
+      no_log: true
+
+    - name: Присоединить worker через Docker CRI
+      ansible.builtin.command: "{{ join_command.stdout }} --node-name=worker --cri-socket={{ cri_socket }}"
+      no_log: true
+      changed_when: true

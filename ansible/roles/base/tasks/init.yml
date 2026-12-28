@@ -1,0 +1,30 @@
+---
+- name: Проверить состав кластера и операционную систему
+  ansible.builtin.assert:
+    that:
+      - groups['control_plane'] == ['cp']
+      - groups['workers'] == ['worker']
+      - groups['all'] | sort == ['cp', 'worker']
+      - ansible_facts.distribution == 'Ubuntu'
+      - ansible_facts.distribution_version == '24.04'
+      - ansible_facts.architecture in ['x86_64', 'aarch64']
+      - node_ip in ansible_facts.all_ipv4_addresses
+      - ansible_facts.processor_vcpus == nodes[inventory_hostname].cores
+      - ansible_facts.memtotal_mb >= nodes[inventory_hostname].memory * 870
+      - ansible_facts.memtotal_mb <= nodes[inventory_hostname].memory * 1024
+      - target in ['local', 'cloud']
+      - version in ['v1', 'v2']
+      - "'developer' in users | map(attribute='name')"
+      - "'admin' in users | map(attribute='name')"
+      - users | map(attribute='name') | unique | length == users | length
+
+- name: Проверить имена и открытые ключи
+  ansible.builtin.assert:
+    that:
+      - account.name in ['developer', 'admin', 'trainee', 'auditor']
+      - account.access == ('admin' if account.name == 'admin' else 'read')
+      - user_keys[account.name] is match('^ssh-ed25519 [A-Za-z0-9+/]{68}( |$)')
+  loop: "{{ users }}"
+  loop_control:
+    loop_var: account
+    label: "{{ account.name }}"

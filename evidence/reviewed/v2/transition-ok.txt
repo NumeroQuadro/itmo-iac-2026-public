@@ -1,0 +1,47 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+ITMO IaC   local / v2   2026-12-28T09:05:13+00:00
+
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE   VERSION
+cp       Ready    control-plane   12d   v1.35.12
+worker   Ready    worker          12d   v1.35.12
+cp      2 vCPU   1959 MiB (MemTotal)   docker://29.1.3   CRI=docker
+worker  4 vCPU   3905 MiB (MemTotal)   docker://29.1.3   CRI=docker
+
+$ kubectl -n demo get deployment,svc,pods -o wide
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                       SELECTOR
+deployment.apps/iac-demo   3/3     3            3           12d   web          docker.io/library/iac-demo:v2-66196f274a7d   app=iac-demo
+
+NAME               TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/iac-demo   NodePort   [IP-01]   <none>        80:30081/TCP   12d   app=iac-demo
+
+NAME                            READY   STATUS        RESTARTS      AGE   IP           NODE     NOMINATED NODE   READINESS GATES
+pod/iac-demo-67bc8dc474-6stn9   1/1     Running       0             4s    [IP-02]   worker   <none>           <none>
+pod/iac-demo-67bc8dc474-jvt5k   1/1     Running       0             5s    [IP-03]   worker   <none>           <none>
+pod/iac-demo-67bc8dc474-vs86t   1/1     Running       0             7s    [IP-04]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-4jddb   1/1     Terminating   5 (11d ago)   12d   [IP-05]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-89rcr   1/1     Terminating   5 (11d ago)   12d   [IP-06]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-b2278   1/1     Terminating   5 (11d ago)   12d   [IP-07]   worker   <none>           <none>
+
+SSH, без sudo: id -un, docker ps, kubectl auth whoami, kubectl get nodes, kubectl get pods
+Узел     Linux       Docker   Kubernetes   Ноды   Поды   Чтение secrets в kube-system
+cp       admin       OK       admin        2      3      yes
+cp       developer   OK       developer    2      3      no
+cp       auditor     OK       auditor      2      3      no
+worker   admin       OK       admin        2      3      yes
+worker   developer   OK       developer    2      3      no
+worker   auditor     OK       auditor      2      3      no
+
+docker.io/library/iac-demo:v2-66196f274a7d
+Docker ID   sha256:3e14c351e4d9fc38f362d53221a3b3a7663d30a681a4e855847a77a34cfc66bd
+SHA256 tar  7c8879709cd2a116fda3d085b9a9eb6cf50d6f1fc5fb79b858d4c82b8e11a0f6
+
+NodePort и прямые запросы с control plane к каждой реплике
+GET cp     -> [IP-08]:30081   HTTP 200  v2  iac-demo-67bc8dc474-vs86t
+GET worker -> [IP-09]:30081   HTTP 200  v2  iac-demo-67bc8dc474-jvt5k
+GET cp     -> [IP-02]:8080       HTTP 200  v2  iac-demo-67bc8dc474-6stn9
+GET cp     -> [IP-03]:8080       HTTP 200  v2  iac-demo-67bc8dc474-jvt5k
+GET cp     -> [IP-04]:8080       HTTP 200  v2  iac-demo-67bc8dc474-vs86t
+
+PASS  local / v2   2 Ready   3 replicas   6 user logins

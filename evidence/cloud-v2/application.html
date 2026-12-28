@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маршрут запроса · ИТМО</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#12223b;--muted:#536579;--line:#d9e1e8;--accent:#1544b6;--soft:#e9f0ff;--mono:"SFMono-Regular",Consolas,monospace}
+:root[data-version="v2"]{--accent:#056b51;--soft:#e2f6ed}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:964px;margin:auto;padding:4vh 36px}
+header,.row,footer,.brand{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:10px 0 20px;border-bottom:1px solid var(--line);font-weight:600}
+.brand{justify-content:start}
+.logo{display:grid;grid-template-columns:10px 10px;gap:3px;transform:rotate(-12deg)}
+.logo b{background:var(--accent);height:10px;border-radius:2px}
+.logo b:last-child{opacity:.38}
+#version{border-radius:8px;background:var(--soft);color:var(--accent);padding:5px 14px;font:600 16px var(--mono)}
+h1{font-size:clamp(30px,5vw,52px);font-weight:680;letter-spacing:-.045em;line-height:1.08;margin:32px 0 10px}
+p{margin:0 0 24px;color:var(--muted)}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 22px;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.6}button:focus-visible{outline:3px solid #eea400;outline-offset:3px}
+.result{background:#fff;border:1px solid var(--line);border-radius:17px;padding:24px 28px;box-shadow:0 5px 16px #12223b06}
+code,time,.mono,dd{font-family:var(--mono)}
+.endpoint{font:600 15px var(--mono);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#status{display:inline-flex;align-items:center;background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:6px;font-weight:600}
+#status.error{background:#fbe7e4;color:#9a261b}
+dl{display:grid;grid-template-columns:1fr 1fr 2.2fr;gap:14px;padding:22px 0 0;margin:22px 0 6px;border-top:1px solid var(--line)}
+dt,footer{font-size:14px;color:var(--muted)}dd{margin:6px 0 0;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.02em;margin:30px 0 12px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th{color:var(--muted);font-weight:500}td,th{padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}
+td{font-family:var(--mono);overflow-wrap:anywhere}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+footer{margin-top:25px;flex-wrap:wrap}
+a{color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+@media(max-width:680px){
+ main{padding:14px 18px}.result{padding:18px}.row{align-items:start;flex-direction:column}
+ button{width:100%}dl{grid-template-columns:1fr 1fr}dl div:last-child{grid-column:1/-1}
+ td,th{font-size:12px}td:first-child,td:last-child{white-space:nowrap}table{table-layout:fixed}
+ th:first-child{width:100px}th:last-child{width:42px}.brand{font-size:14px}.endpoint{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></span>ИТМО · Инфраструктура как код</div><span id="version">…</span></header>
+<h1>Какая реплика ответила?</h1>
+<p id="explanation">Получаем ответ от сервера…</p>
+<section class="result" aria-live="polite" aria-label="Ответ сервера">
+  <div class="row">
+    <div class="endpoint"><a href="/api/health">GET /api/health</a><span id="status">Запрос…</span></div>
+    <button id="again" type="button">Повторить запрос ↻</button>
+  </div>
+  <dl>
+    <div><dt>Пространство имён</dt><dd id="namespace">—</dd></div>
+    <div><dt>Узел</dt><dd id="node">—</dd></div>
+    <div><dt>Под</dt><dd id="pod">—</dd></div>
+  </dl>
+</section>
+<h2>Последние запросы</h2>
+<table>
+  <thead><tr><th>Время UTC</th><th>Ответил</th><th>HTTP</th></tr></thead>
+  <tbody id="events"></tbody>
+</table>
+<footer><span id="source">Ожидание ответа</span><span>Сборка <code id="revision">—</code></span></footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+async function probe() {
+  get("again").disabled = true;
+  try {
+    const response = await fetch("/api/health", {cache:"no-store", signal:AbortSignal.timeout(5000)});
+    const data = await response.json();
+    if (!response.ok || data.status !== "ok") throw new Error("health");
+    document.documentElement.dataset.version = data.version;
+    for (const k of ["version","namespace","node","pod","revision"]) get(k).textContent = data[k] || "—";
+    get("status").textContent = response.status + " OK";
+    get("status").className = "";
+    get("source").textContent = data.pod ? "Kubernetes · данные из Downward API" : "Запуск вне Kubernetes";
+    get("explanation").textContent = data.pod
+      ? "Сервис направляет запрос к одному из готовых подов. Один под может ответить несколько раз подряд."
+      : "Сервер запущен отдельно. Имена узла и пода появятся при запуске в кластере.";
+    const list = get("events"), row = list.insertRow(0);
+    for (const cell of [data.time.slice(11,23), data.pod || "server.py", response.status]) {
+      row.insertCell().textContent = cell;
+    }
+    if (list.rows.length > 5) list.deleteRow(5);
+  } catch {
+    get("status").textContent = "Нет ответа";
+    get("status").className = "error";
+    get("explanation").textContent = "Не удалось проверить сервис. Проверьте соединение и повторите запрос.";
+    for (const k of ["version","namespace","node","pod","revision","source"]) get(k).textContent = "—";
+  } finally { get("again").disabled = false; }
+}
+get("again").addEventListener("click", probe);
+probe();
+</script>
+</body>
+</html>

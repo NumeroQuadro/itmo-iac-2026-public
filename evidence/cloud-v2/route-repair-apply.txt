@@ -1,0 +1,4 @@
+[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
+
+yandex_vpc_security_group.lab: Modifications complete after 2s [id=[ID-03]]
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
