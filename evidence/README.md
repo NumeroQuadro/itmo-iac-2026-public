@@ -1,56 +1,48 @@
-# Журналы и снимки · redacted
+# Проверка приложения и кластера
 
-В открытой копии оставлены материалы без персональных данных. В каждом текстовом журнале есть пометка `[redacted]`. IP, имена ВМ провайдера, идентификаторы ресурсов и локальные пути заменены метками. Например, одинаковый `[ID-01]` внутри одной облачной версии означает один ресурс. У разных стендов нумерация независимая. Метки не раскрывают исходных значений.
+## Yandex Cloud, 28 декабря 2026 года
 
-Снимки приложения сохранены без изменения пикселей. Снимки облачной консоли с IP и идентификаторами ВМ исключены. Имена подов сохранены для сопоставления с HTTP-ответами. Время в таблице браузера указано в UTC.
-
-## Yandex Cloud · 28 декабря 2026 года
-
-Облачная сборка `74edaad0fecb`, Linux/amd64. У каждого стенда одна управляющая и одна рабочая нода. На обеих Docker связан с kubelet через cri-dockerd. Пользователи выполняли `docker ps` и `kubectl` без sudo. Право на `list secrets` в `kube-system` проверялось через `kubectl auth can-i`. Только admin получил `yes`. Служебный оператор labops выполнял системные настройки с повышенными правами.
+| Версия | Control plane | Worker | Проверка, UTC |
+|---|---|---|---|
+| v1 | `itmo-v1-cp`, `10.81.0.10` | `itmo-v1-worker`, `10.81.0.11` | [01:03:36](cloud-v1/verify.txt) |
+| v2 | `itmo-v2-cp`, `10.82.0.10` | `itmo-v2-worker`, `10.82.0.11` | [01:37:35](cloud-v2/verify.txt) |
 
 | Этап | v1 | v2 |
 |---|---|---|
-| Создание инфраструктуры | [Terraform apply](cloud-v1/apply.txt) | [Первый apply](cloud-v2/apply.txt) · [Итоговые ВМ](cloud-v2/private-timer-apply.txt) |
-| Установка, сборка и запуск | [Ansible](cloud-v1/deploy.txt) | [Ansible внутри VPC](cloud-v2/private-run.txt) |
-| Запущенное приложение | [Deployment](cloud-v1/deployment.yml) · [Образ](cloud-v1/image.json) | [Deployment](cloud-v2/deployment.yml) · [Образ](cloud-v2/image.json) |
-| Входы, RBAC и HTTP | [2 реплики, 6 входов, 4 ответа](cloud-v1/verify.txt) | [3 реплики, 6 входов, 5 ответов](cloud-v2/verify.txt) |
-| Удаление | [Terraform](cloud-v1/destroy.txt) · [Проверка остатков](cloud-v1/cleanup-verified.txt) | [Terraform](cloud-v2/destroy.txt) · [Проверка остатков](cloud-v2/cleanup-verified.txt) |
+| Terraform | [Создание сети и ВМ](cloud-v1/apply.txt) | [Создание сети](cloud-v2/apply.txt), [итоговая пара ВМ](cloud-v2/private-timer-apply.txt) |
+| Ansible | [Установка и запуск](cloud-v1/deploy.txt) | [Запуск с control plane](cloud-v2/private-run.txt) |
+| Kubernetes | [Deployment](cloud-v1/deployment.yml), [Service](cloud-v1/service.yml), [RBAC](cloud-v1/rbac.yml) | [Deployment](cloud-v2/deployment.yml), [Service](cloud-v2/service.yml), [RBAC](cloud-v2/rbac.yml) |
+| Образ Docker | [Тег, ID и SHA-256](cloud-v1/image.json) | [Тег, ID и SHA-256](cloud-v2/image.json) |
+| Узлы, пользователи и HTTP | [2 реплики, 6 входов, 4 ответа](cloud-v1/verify.txt) | [3 реплики, 6 входов, 5 ответов](cloud-v2/verify.txt) |
+| Завершение | [Удаление](cloud-v1/destroy.txt), [остатки](cloud-v1/cleanup-verified.txt) | [Удаление](cloud-v2/destroy.txt), [остатки](cloud-v2/cleanup-verified.txt) |
 
-### v1 · живая страница через SSH-туннель · redacted
+В [выводе Terraform для v1](cloud-v1/apply.txt#L32-L47) пропущены два внешних адреса SSH. В журнале проверки запросы к узлам идут на порт 30081, а к подам на порт 8080.
 
-Запрос прошёл через NodePort работающего стенда. Сопоставьте имя пода на снимке со [списком подов и прямыми запросами](cloud-v1/verify.txt#L20-L42).
+### v1. Запрос через SSH-туннель
 
-![Страница облачной v1 во время проверки](cloud-v1/application.png)
+Страница открыта во время работы кластера. Имя пода на снимке есть в [выводе kubectl и ответах HTTP](cloud-v1/verify.txt#L17-L40).
 
-### v2 · воспроизведение сохранённого ответа · redacted
+![Приложение v1 в Yandex Cloud](cloud-v1/application.png)
 
-Внешнее SSH-соединение не работало. В ходе настройки менялись [worker](cloud-v2/repair-worker.txt) и [правила группы безопасности](cloud-v2/route-repair-apply.txt). При одной из попыток systemd [пропустил службу из-за цикла зависимостей](cloud-v2/previous-attempt.txt). Для итоговой пары ВМ контроллер запустили на control plane по таймеру. Он подключился к обеим машинам по внутренним адресам и сохранил [HTML](cloud-v2/application.html) и [JSON](cloud-v2/application-response.json).
+### v2. Запросы из внутренней сети
 
-На снимке эта страница открыта локально с сохранённым ответом. Работу облачной v2 подтверждают [журнал контроллера](cloud-v2/private-run.txt#L442-L489) и [запросы к узлам и каждому поду](cloud-v2/verify.txt#L38-L44).
+[Контроллер Ansible](cloud-v2/private-run.txt#L440-L485) получил HTTP 200 от [обоих узлов и каждой из трёх реплик](cloud-v2/verify.txt#L35-L42). На снимке показано локальное воспроизведение сохранённого ответа облачной v2 ([HTML](cloud-v2/application.html), [JSON](cloud-v2/application-response.json)).
 
-![Локальное воспроизведение ответа из Yandex Cloud, v2](cloud-v2/application-replay.png)
+![Воспроизведение сохранённого ответа облачной v2](cloud-v2/application-replay.png)
 
-## Локальная повторная проверка · redacted
+## Локальная проверка в Lima
 
-После удаления строки документации в `server.py` изменился хеш исходников. Для сборки `66196f274a7d` на Linux/arm64 использованы копии дисков четырёх ВМ Lima с установленным Kubernetes. Ansible повторил только этапы приложения через `TAGS=app`. Полной установки кластера с нуля в этом прогоне не было.
+На четырёх ВМ с установленным Kubernetes собрали и развернули приложение. Для v1 выполнили `make deploy V=v1 TAGS=app`, для v2 — `make deploy V=v2 TAGS=app`. При повторном применении Ansible на всех узлах показал `changed=0`.
 
-| Действие | v1 | v2 |
+| Этап | v1 | v2 |
 |---|---|---|
-| Сборка и развёртывание | [Ansible](reviewed/v1/build.txt) · [Образ](reviewed/v1/image.json) | [Ansible](reviewed/v2/build.txt) · [Образ](reviewed/v2/image.json) |
-| Повторное применение | [changed=0](reviewed/v1/repeat.txt) | [changed=0](reviewed/v2/repeat.txt) |
-| Готовые реплики | [Проверка v1](reviewed/v1/verify.txt) | [Проверка после перезапуска v2](reviewed/v2/verify.txt) |
-| Туннель | [HTTP v1](reviewed/v1/tunnel.txt) | [HTTP v2](reviewed/v2/tunnel.txt) |
+| Сборка | [Ansible](reviewed/v1/build.txt), [образ](reviewed/v1/image.json) | [Ansible](reviewed/v2/build.txt), [образ](reviewed/v2/image.json) |
+| Повторное применение | [v1](reviewed/v1/repeat.txt) | [v2](reviewed/v2/repeat.txt) |
+| Проверка кластера | [2 реплики](reviewed/v1/verify.txt) | [3 реплики после перезапуска](reviewed/v2/verify.txt) |
+| SSH-туннель | [Ответ v1](reviewed/v1/tunnel.txt) | [Ответ v2](reviewed/v2/tunnel.txt) |
 
-При обновлении v1 [первая проверка](reviewed/v1/verify-before-fix.txt) завершилась с `FAIL: pod listing`. Старые поды уже имели `deletionTimestamp`, но ещё попадали в список с фазой `Running`. Теперь [проверка](../scripts/verify.py#L70-L99) исключает только известные удаляемые поды. При повторном обновлении [v1](reviewed/v1/transition-ok.txt) и [v2](reviewed/v2/transition-ok.txt) она прошла. В [отдельных тестах](reviewed/pod-cases.txt) пропущенные и лишние рабочие поды по-прежнему вызывают ошибку.
+После перезапуска локальной v2 браузер получил [пять ответов от трёх подов](reviewed/v2/browser-responses.json). На странице последние запросы показаны сверху.
 
-### Локальная v2 · живой браузер после перезапуска · redacted
+![Локальная v2 после перезапуска](reviewed/v2/application.png)
 
-Браузер получил [пять ответов API](reviewed/v2/browser-responses.json) от трёх реплик. В файле первым идёт самый ранний запрос, на снимке сверху самый поздний. Это дополнительные запросы браузера сверх пяти проверок `make verify`.
-
-![Работающая локальная v2 через SSH-туннель](reviewed/v2/application.png)
-
-## Что можно перепроверить
-
-Из корня выполните `python3 scripts/check_evidence.py`. Команда сверяет согласованность сохранённых файлов. Она не доказывает происхождение журнала и не поднимает инфраструктуру. ID образа и SHA-256 его архива сверяются с записями `image.json`. Для проверки байтов самого архива требуется соответствующий исходный tar, который не публиковался.
-
-[Проверки кода](reviewed/check.txt), [24 отрицательных варианта RBAC](reviewed/rbac.txt), [проверка HTTP до и после правки](reviewed/serve.txt) и [проверка контроллера с имитацией вызовов](reviewed/private-check.txt) относятся к этапу после облачного запуска и до замены адресов в публичной конфигурации. [Инструкция для самостоятельного запуска](../README.md).
+[К описанию работы](../README.md) · [Выполнение задания](../docs/MAP.md)

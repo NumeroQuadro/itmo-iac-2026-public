@@ -1,3 +1,2 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
 [ SKIP ] Ordering cycle found, skipping itmo-bootstrap.service
+

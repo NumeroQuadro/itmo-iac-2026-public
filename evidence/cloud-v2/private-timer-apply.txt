@@ -1,11 +1,9 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
-yandex_compute_instance.node["cp"]: Destroying... [id=[ID-08]]
-yandex_compute_instance.node["worker"]: Destroying... [id=[ID-09]]
+yandex_compute_instance.node["cp"]: Destroying... [id=fhmeqmtkrumenmr2a22l]
+yandex_compute_instance.node["worker"]: Destroying... [id=fhm1kbhd26q1c21bofbu]
 yandex_compute_instance.node["cp"]: Destruction complete after 28s
 yandex_compute_instance.node["cp"]: Creating...
 yandex_compute_instance.node["worker"]: Destruction complete after 34s
 yandex_compute_instance.node["worker"]: Creating...
-yandex_compute_instance.node["cp"]: Creation complete after 30s [id=[ID-07]]
-yandex_compute_instance.node["worker"]: Creation complete after 34s [id=[ID-06]]
+yandex_compute_instance.node["cp"]: Creation complete after 30s [id=fhm39859gbf9hiisgcdr]
+yandex_compute_instance.node["worker"]: Creation complete after 34s [id=fhmimnfplrt3cpelb1ee]
 Apply complete! Resources: 2 added, 0 changed, 2 destroyed.

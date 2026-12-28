@@ -1,6 +1,4 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
-[project]/.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+./.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
   from cryptography.hazmat.primitives.asymmetric.dsa import (
 cp | SUCCESS => {
     "changed": false,
@@ -10,7 +8,7 @@ worker | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
-[project]/.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+./.venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
   from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 PLAY [Подготовить обе машины] **************************************************
@@ -20,7 +18,7 @@ ok: [worker]
 ok: [cp]
 
 TASK [base : Проверить параметры до изменения ВМ] ******************************
-included: [project]/ansible/roles/base/tasks/init.yml for cp, worker
+included: ./ansible/roles/base/tasks/init.yml for cp, worker
 
 TASK [base : Проверить состав кластера и операционную систему] *****************
 ok: [cp] => {
@@ -424,5 +422,6 @@ ok: [worker] => {
 }
 
 PLAY RECAP *********************************************************************
-cp                         : ok=72   changed=14   unreachable=0    failed=0    skipped=8    rescued=0    ignored=0
-worker                     : ok=50   changed=4    unreachable=0    failed=0    skipped=10   rescued=0    ignored=0
+cp                         : ok=72   changed=14   unreachable=0    failed=0    skipped=8    rescued=0    ignored=0   
+worker                     : ok=50   changed=4    unreachable=0    failed=0    skipped=10   rescued=0    ignored=0   
+

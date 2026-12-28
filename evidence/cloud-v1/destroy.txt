@@ -1,5 +1,3 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
 Initializing the backend...
 
 Successfully configured the backend "local"! Terraform will automatically
@@ -10,23 +8,23 @@ Initializing provider plugins...
 - Using previously-installed yandex-cloud/yandex v0.266.0
 
 Terraform has been successfully initialized!
-yandex_compute_instance.node["worker"]: Destroying... [id=[ID-05]]
-yandex_compute_instance.node["cp"]: Destroying... [id=[ID-04]]
-yandex_compute_instance.node["worker"]: Still destroying... [id=[ID-05], 00m10s elapsed]
-yandex_compute_instance.node["cp"]: Still destroying... [id=[ID-04], 00m10s elapsed]
-yandex_compute_instance.node["cp"]: Still destroying... [id=[ID-04], 00m20s elapsed]
-yandex_compute_instance.node["worker"]: Still destroying... [id=[ID-05], 00m20s elapsed]
-yandex_compute_instance.node["cp"]: Still destroying... [id=[ID-04], 00m30s elapsed]
-yandex_compute_instance.node["worker"]: Still destroying... [id=[ID-05], 00m30s elapsed]
-yandex_compute_instance.node["worker"]: Still destroying... [id=[ID-05], 00m40s elapsed]
-yandex_compute_instance.node["cp"]: Still destroying... [id=[ID-04], 00m40s elapsed]
+yandex_compute_instance.node["worker"]: Destroying... [id=fhmcqlgmap4mm9h808r1]
+yandex_compute_instance.node["cp"]: Destroying... [id=fhmut6crrmjje3j1una3]
+yandex_compute_instance.node["worker"]: Still destroying... [id=fhmcqlgmap4mm9h808r1, 00m10s elapsed]
+yandex_compute_instance.node["cp"]: Still destroying... [id=fhmut6crrmjje3j1una3, 00m10s elapsed]
+yandex_compute_instance.node["cp"]: Still destroying... [id=fhmut6crrmjje3j1una3, 00m20s elapsed]
+yandex_compute_instance.node["worker"]: Still destroying... [id=fhmcqlgmap4mm9h808r1, 00m20s elapsed]
+yandex_compute_instance.node["cp"]: Still destroying... [id=fhmut6crrmjje3j1una3, 00m30s elapsed]
+yandex_compute_instance.node["worker"]: Still destroying... [id=fhmcqlgmap4mm9h808r1, 00m30s elapsed]
+yandex_compute_instance.node["worker"]: Still destroying... [id=fhmcqlgmap4mm9h808r1, 00m40s elapsed]
+yandex_compute_instance.node["cp"]: Still destroying... [id=fhmut6crrmjje3j1una3, 00m40s elapsed]
 yandex_compute_instance.node["cp"]: Destruction complete after 43s
 yandex_compute_instance.node["worker"]: Destruction complete after 45s
-yandex_vpc_subnet.lab: Destroying... [id=[ID-02]]
-yandex_vpc_security_group.lab: Destroying... [id=[ID-03]]
+yandex_vpc_subnet.lab: Destroying... [id=e9b9443g853csruti1kh]
+yandex_vpc_security_group.lab: Destroying... [id=enp03i1j5jvtsluuvc0u]
 yandex_vpc_security_group.lab: Destruction complete after 1s
 yandex_vpc_subnet.lab: Destruction complete after 6s
-yandex_vpc_network.lab: Destroying... [id=[ID-01]]
+yandex_vpc_network.lab: Destroying... [id=enpskjbsc7tpnitd1e1a]
 yandex_vpc_network.lab: Destruction complete after 1s
 
 Apply complete! Resources: 0 added, 0 changed, 5 destroyed.

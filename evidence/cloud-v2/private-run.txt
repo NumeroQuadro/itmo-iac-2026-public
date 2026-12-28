@@ -1,6 +1,4 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
-[project]/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+/var/lib/itmo-bootstrap/project/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
   from cryptography.hazmat.primitives.asymmetric.dsa import (
 worker | SUCCESS => {
     "changed": false,
@@ -10,7 +8,7 @@ cp | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
-[project]/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+/var/lib/itmo-bootstrap/project/.venv/lib/python3.12/site-packages/ansible/_internal/_ssh/_ssh_agent.py:18: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
   from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 PLAY [Подготовить обе машины] **************************************************
@@ -20,7 +18,7 @@ ok: [worker]
 ok: [cp]
 
 TASK [base : Проверить параметры до изменения ВМ] ******************************
-included: [project]/ansible/roles/base/tasks/init.yml for cp, worker
+included: /var/lib/itmo-bootstrap/project/ansible/roles/base/tasks/init.yml for cp, worker
 
 TASK [base : Проверить состав кластера и операционную систему] *****************
 ok: [cp] => {
@@ -440,8 +438,8 @@ ok: [cp] => {
 }
 
 PLAY RECAP *********************************************************************
-cp                         : ok=74   changed=42   unreachable=0    failed=0    skipped=6    rescued=0    ignored=0
-worker                     : ok=53   changed=31   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0
+cp                         : ok=74   changed=42   unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+worker                     : ok=53   changed=31   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
 
 ITMO IaC   cloud / v2   2026-12-28T01:37:35+00:00
 
@@ -457,12 +455,12 @@ NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   I
 deployment.apps/iac-demo   3/3     3            3           14s   web          docker.io/library/iac-demo:v2-74edaad0fecb   app=iac-demo
 
 NAME               TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
-service/iac-demo   NodePort   [IP-01]   <none>        80:30081/TCP   14s   app=iac-demo
+service/iac-demo   NodePort   10.104.130.227   <none>        80:30081/TCP   14s   app=iac-demo
 
 NAME                            READY   STATUS    RESTARTS   AGE   IP          NODE     NOMINATED NODE   READINESS GATES
-pod/iac-demo-7b6cb7d6d6-9fj9d   1/1     Running   0          14s   [IP-02]   worker   <none>           <none>
-pod/iac-demo-7b6cb7d6d6-ft7hx   1/1     Running   0          14s   [IP-03]   worker   <none>           <none>
-pod/iac-demo-7b6cb7d6d6-j7f5j   1/1     Running   0          14s   [IP-04]   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-9fj9d   1/1     Running   0          14s   10.10.1.2   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-ft7hx   1/1     Running   0          14s   10.10.1.3   worker   <none>           <none>
+pod/iac-demo-7b6cb7d6d6-j7f5j   1/1     Running   0          14s   10.10.1.4   worker   <none>           <none>
 
 SSH, без sudo: id -un, docker ps, kubectl auth whoami, kubectl get nodes, kubectl get pods
 Узел     Linux       Docker   Kubernetes   Ноды   Поды   Чтение secrets в kube-system
@@ -478,11 +476,11 @@ Docker ID   sha256:6d6d2f7090079dfa6bfc869de8fc3f18c631d9d1a99a6be798f0eb319e997
 SHA256 tar  a494f46ef674522f349f96dd698518f85aee388ad5665090b544988914897854
 
 NodePort и прямые запросы с control plane к каждой реплике
-GET cp     -> [IP-05]:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
-GET worker -> [IP-06]:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
-GET cp     -> [IP-02]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-9fj9d
-GET cp     -> [IP-03]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
-GET cp     -> [IP-04]:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
+GET cp     -> 10.82.0.10:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
+GET worker -> 10.82.0.11:30081      HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
+GET cp     -> 10.10.1.2:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-9fj9d
+GET cp     -> 10.10.1.3:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-ft7hx
+GET cp     -> 10.10.1.4:8080        HTTP 200  v2  iac-demo-7b6cb7d6d6-j7f5j
 
 PASS  cloud / v2   2 Ready   3 replicas   6 user logins
 Проверены файлы на control plane, ID образа на двух ВМ и код в слое Docker.

@@ -1,6 +1,4 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
-HTTP 200 · v2 · http://[IP-10]:18081/
+HTTP 200 · v2 · http://127.0.0.1:18081/
 HTML совпал с app/index.html
 {"status": "ok", "version": "v2", "revision": "66196f274a7d", "namespace": "demo", "pod": "iac-demo-67bc8dc474-6stn9", "node": "worker", "time": "2026-12-28T09:09:07.538+00:00"}
 PASS. Сеанс SSH закрыт, локальный порт освобождён.

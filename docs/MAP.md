@@ -1,23 +1,19 @@
-# Все 11 пунктов задания
+# Выполнение задания
 
-[Результаты и снимки](../evidence/README.md) · [Повторение в облаке](CLOUD.md) · [Связь с практическими занятиями](SOURCES.md)
-
-Логи v1 и v2 относятся к двум реальным развёртываниям в Yandex Cloud. В публичной конфигурации заменены сетевые диапазоны. Эти диапазоны не следует принимать за адреса из журналов.
-
-| № | Что требовалось | Реализация и проверка |
+| № | Задание | Реализация и результат |
 |---|---|---|
-| 1 | Описать ВМ в облаке через Terraform | [ВМ и сеть](../infra/cloud/main.tf), [правила доступа](../infra/cloud/secgroup.tf), [выходы](../infra/cloud/outputs.tf). [Создание пяти ресурсов v1](../evidence/cloud-v1/apply.txt#L13-L30). |
-| 2 | Обновить пакеты, настроить Docker как CRI и доступ developer и admin без sudo | Роли [base](../ansible/roles/base/tasks/main.yml), [runtime](../ansible/roles/runtime/tasks/main.yml), [accounts](../ansible/roles/accounts/tasks/main.yml) и [access](../ansible/roles/access/tasks/main.yml). На каждой ВМ проверены Docker, kubectl и [права всех трёх пользователей](../evidence/cloud-v2/verify.txt#L24-L31). |
-| 3 | Установить Kubernetes минимум на 1 control plane и 1 worker | [kubeadm init и Flannel](../ansible/roles/control_plane/tasks/main.yml), [join](../ansible/roles/worker/tasks/main.yml). Оба узла [Ready](../evidence/cloud-v1/verify.txt#L5-L10). |
-| 4 | Написать приложение | [Python](../app/server.py), [страница](../app/index.html), [тесты](../tests/test_app.py). `make serve V=v1` запускает веб-сервис без кластера. [Снимок v1](../evidence/cloud-v1/application.png). |
-| 5 | Создать Docker-образ | [Dockerfile](../app/Dockerfile), [сборка и передача](../ansible/roles/image/tasks/main.yml), [проверка слоёв](../scripts/artifacts.py). Сверьте [image.json](../evidence/cloud-v1/image.json) с [выводом проверки](../evidence/cloud-v1/verify.txt#L32-L34). |
-| 6 | Написать Deployment | [Шаблон](../k8s/deployment.yml.j2), [Service](../k8s/service.yml.j2), [применение манифестов](../ansible/roles/application/tasks/main.yml). [Проверка на API Kubernetes и ожидание реплик](../evidence/cloud-v2/private-run.txt#L408-L425). |
-| 7 | Сохранить код и артефакты в Git | [Параметры v1](../versions/v1.json), [Deployment v1](../evidence/cloud-v1/deployment.yml), [манифесты, журналы и описание образа](../evidence/cloud-v1/). Локальный экспорт воспроизводится через `make artifacts V=v1` после развёртывания. |
-| 8 | Изменить CPU, RAM и пользователей | [v1](../versions/v1.json) и [v2](../versions/v2.json). Worker вырос с 2 до 4 vCPU и с 2 до 4 ГиБ. Вместо trainee добавлен auditor. [Тест различий](../tests/test_releases.py). |
-| 9 | Подготовить код новой инфраструктуры | [Параметры v2](../versions/v2.json) поступают в [Terraform](../infra/cloud/main.tf), [плейбук](../ansible/site.yml) и [шаблоны Kubernetes](../k8s/). [Тест Terraform v2](../infra/cloud/tests/v2.tftest.hcl). |
-| 10 | Поднять новую инфраструктуру с приложением | [Итоговая замена ВМ](../evidence/cloud-v2/private-timer-apply.txt), [Ansible на control plane](../evidence/cloud-v2/private-run.txt#L442-L444), [три реплики и пять HTTP 200](../evidence/cloud-v2/verify.txt), [ответ API](../evidence/cloud-v2/application-response.json). |
-| 11 | Сохранить новую версию и артефакты с версионированием | [Deployment v2](../evidence/cloud-v2/deployment.yml), [образ v2](../evidence/cloud-v2/image.json), [результаты v2](../evidence/cloud-v2/), [последующая локальная сборка](../evidence/reviewed/v2/). Версия и ревизия приложения входят в тег образа. |
+| 1 | Описать облачные ВМ в Terraform | [Сеть и две ВМ](../infra/cloud/main.tf), [группа безопасности](../infra/cloud/secgroup.tf), [параметры узлов](../infra/cloud/outputs.tf). [Terraform создал пять ресурсов](../evidence/cloud-v1/apply.txt#L11-L28). |
+| 2 | Обновить пакеты, установить Docker и настроить доступ без sudo | Роли [base](../ansible/roles/base/tasks/main.yml), [runtime](../ansible/roles/runtime/tasks/main.yml), [accounts](../ansible/roles/accounts/tasks/main.yml) и [access](../ansible/roles/access/tasks/main.yml). Docker подключён к kubelet через cri-dockerd. [Входы admin и developer на оба узла](../evidence/cloud-v1/verify.txt#L21-L28). |
+| 3 | Установить Kubernetes | [Инициализация control plane и Flannel](../ansible/roles/control_plane/tasks/main.yml), [подключение worker](../ansible/roles/worker/tasks/main.yml). [Оба узла Ready](../evidence/cloud-v1/verify.txt#L3-L8). |
+| 4 | Написать приложение | [HTTP-сервер](../app/server.py) возвращает версию и имя пода. [Страница](../app/index.html), [тесты](../tests/test_app.py), [скриншот v1](../evidence/cloud-v1/application.png). |
+| 5 | Собрать Docker-образ | [Dockerfile](../app/Dockerfile), [сборка и передача на worker](../ansible/roles/image/tasks/main.yml), [проверка слоёв](../scripts/artifacts.py). Тег и хеши из [image.json](../evidence/cloud-v1/image.json) совпадают с [журналом v1](../evidence/cloud-v1/verify.txt#L30-L32). |
+| 6 | Описать Deployment | [Deployment](../k8s/deployment.yml.j2) задаёт реплики, образ и проверки готовности. [Service](../k8s/service.yml.j2) открывает NodePort. [Ansible](../ansible/roles/application/tasks/main.yml) проверяет манифесты, [применяет их и ждёт запуска подов](../evidence/cloud-v2/private-run.txt#L406-L422). |
+| 7 | Сохранить код и артефакты v1 в Git | [Параметры v1](../versions/v1.json), [готовые манифесты и журналы](../evidence/cloud-v1/), [проверка образа](../evidence/cloud-v1/artifacts.txt). Для экспорта после локального развёртывания служит `make artifacts V=v1`. |
+| 8 | Изменить CPU, RAM и пользователей | В [v2](../versions/v2.json) у worker 4 vCPU и 4 ГиБ вместо 2 vCPU и 2 ГиБ. Пользователя trainee заменил auditor. [Тест различий](../tests/test_releases.py). |
+| 9 | Подготовить код второй инфраструктуры | [Terraform](../infra/cloud/main.tf), [плейбук Ansible](../ansible/site.yml) и [шаблоны Kubernetes](../k8s/) используют [профиль v2](../versions/v2.json). [Тест Terraform](../infra/cloud/tests/v2.tftest.hcl). |
+| 10 | Развернуть v2 с приложением | [Создание ВМ](../evidence/cloud-v2/private-timer-apply.txt), [итог Ansible](../evidence/cloud-v2/private-run.txt#L440-L442), [три реплики, шесть входов и пять HTTP 200](../evidence/cloud-v2/verify.txt), [ответ API](../evidence/cloud-v2/application-response.json). |
+| 11 | Сохранить код и артефакты v2 с версионированием | [Файлы v2](../evidence/cloud-v2/), [Deployment](../evidence/cloud-v2/deployment.yml), [метаданные образа](../evidence/cloud-v2/image.json). Тег образа содержит версию и хеш исходников приложения. |
 
-## Как сопоставить версии
+Различия профилей показывает команда `git diff HEAD:versions/v1.json HEAD:versions/v2.json`.
 
-Команда `git diff HEAD:versions/v1.json HEAD:versions/v2.json` показывает изменения профиля. `git ls-tree -r HEAD evidence/cloud-v1 evidence/cloud-v2` перечисляет зафиксированные артефакты. Изначальные коммиты и теги остались в закрытом архиве. Публичная история подтверждает состав экспортированного снимка и не позволяет восстановить хронологию прежних коммитов.
+[Результаты и скриншоты](../evidence/README.md) · [Повторение в облаке](CLOUD.md) · [Материалы курса](SOURCES.md)

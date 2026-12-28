@@ -1,15 +1,13 @@
-[redacted] Обезличенная копия журнала. Метки в квадратных скобках заменяют адреса, имена ВМ, ID и локальные пути.
-
-test_downward_api (test_app.Application.test_downward_api) ... [IP-01] - - [28/Dec/2026 12:06:27] "GET /healthz HTTP/1.1" 200 -
+test_downward_api (test_app.Application.test_downward_api) ... 127.0.0.1 - - [28/Dec/2026 12:06:27] "GET /healthz HTTP/1.1" 200 -
 ok
-test_head (test_app.Application.test_head) ... [IP-01] - - [28/Dec/2026 12:06:27] "HEAD / HTTP/1.1" 200 -
+test_head (test_app.Application.test_head) ... 127.0.0.1 - - [28/Dec/2026 12:06:27] "HEAD / HTTP/1.1" 200 -
 ok
-test_http_health (test_app.Application.test_http_health) ... [IP-01] - - [28/Dec/2026 12:06:27] "GET /api/health?probe=1 HTTP/1.1" 200 -
-[IP-01] - - [28/Dec/2026 12:06:27] "GET /api/health?probe=1 HTTP/1.1" 200 -
+test_http_health (test_app.Application.test_http_health) ... 127.0.0.1 - - [28/Dec/2026 12:06:27] "GET /api/health?probe=1 HTTP/1.1" 200 -
+127.0.0.1 - - [28/Dec/2026 12:06:27] "GET /api/health?probe=1 HTTP/1.1" 200 -
 ok
-test_page (test_app.Application.test_page) ... [IP-01] - - [28/Dec/2026 12:06:27] "GET / HTTP/1.1" 200 -
+test_page (test_app.Application.test_page) ... 127.0.0.1 - - [28/Dec/2026 12:06:27] "GET / HTTP/1.1" 200 -
 ok
-test_unknown_path (test_app.Application.test_unknown_path) ... [IP-01] - - [28/Dec/2026 12:06:27] "GET /missing HTTP/1.1" 404 -
+test_unknown_path (test_app.Application.test_unknown_path) ... 127.0.0.1 - - [28/Dec/2026 12:06:27] "GET /missing HTTP/1.1" 404 -
 ok
 test_cloud_requires_confirmation (test_app.Controls.test_cloud_requires_confirmation) ... ok
 test_unknown_version_is_rejected (test_app.Controls.test_unknown_version_is_rejected) ... ok
